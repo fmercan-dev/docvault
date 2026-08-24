@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { getPdfJs } from '$lib/pdf/pdfjs';
+	import { getPdfJs, type PDFDocumentProxy } from '$lib/pdf/pdfjs';
 
-	let pdfFile: File | null = null;
-	let canvas: HTMLCanvasElement;
+	let pdfFile = $state<File | null>(null);
+	let pdfDocument = $state<PDFDocumentProxy | null>(null);
+
+	let canvas = $state<HTMLCanvasElement | undefined>(undefined);
+
+	let currentPage = $state(1);
+	let totalPages = $state(0);
+	let isLoading = $state(false);
 
 	async function handleFileSelect(event: Event) {
 		const input = event.target as HTMLInputElement;
@@ -17,22 +23,42 @@
 		}
 
 		pdfFile = file;
+		currentPage = 1;
 
-		await renderPdf(file);
+		await loadPdf(file);
 	}
 
-	async function renderPdf(file: File) {
-		if (!browser || !canvas) return;
+	async function loadPdf(file: File) {
+		if (!browser) return;
 
-		const arrayBuffer = await file.arrayBuffer();
+		isLoading = true;
+		pdfDocument = null;
+		totalPages = 0;
 
-		const pdfjsLib = await getPdfJs();
+		try {
+			const pdfjsLib = await getPdfJs();
 
-    const pdf = await pdfjsLib.getDocument({
-	    data: arrayBuffer
-    }).promise;
+			const arrayBuffer = await file.arrayBuffer();
 
-		const page = await pdf.getPage(1);
+			const document = await pdfjsLib.getDocument({
+				data: arrayBuffer
+			}).promise;
+
+			pdfDocument = document;
+			totalPages = document.numPages;
+
+			await renderCurrentPage();
+		} catch (error) {
+			console.error('PDF yüklenirken hata oluştu:', error);
+		} finally {
+			isLoading = false;
+		}
+	}
+
+	async function renderCurrentPage() {
+		if (!pdfDocument || !canvas) return;
+
+		const page = await pdfDocument.getPage(currentPage);
 
 		const viewport = page.getViewport({
 			scale: 1.5
@@ -50,10 +76,27 @@
 			viewport
 		}).promise;
 	}
+
+	async function goToPreviousPage() {
+		if (currentPage <= 1) return;
+
+		currentPage--;
+
+		await renderCurrentPage();
+	}
+
+	async function goToNextPage() {
+		if (currentPage >= totalPages) return;
+
+		currentPage++;
+
+		await renderCurrentPage();
+	}
 </script>
 
 <svelte:head>
 	<title>PDF Editor</title>
+
 	<meta
 		name="description"
 		content="Privacy-first open-source PDF editor"
@@ -71,6 +114,34 @@
 
 	{#if pdfFile}
 		<p>Seçilen dosya: {pdfFile.name}</p>
+	{/if}
+
+	{#if isLoading}
+		<p>PDF yükleniyor...</p>
+	{/if}
+
+	{#if pdfDocument}
+		<div>
+			<button
+				type="button"
+				onclick={goToPreviousPage}
+				disabled={currentPage === 1}
+			>
+				Önceki
+			</button>
+
+			<span>
+				Sayfa {currentPage} / {totalPages}
+			</span>
+
+			<button
+				type="button"
+				onclick={goToNextPage}
+				disabled={currentPage === totalPages}
+			>
+				Sonraki
+			</button>
+		</div>
 	{/if}
 
 	<canvas bind:this={canvas}></canvas>

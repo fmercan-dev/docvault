@@ -2,6 +2,9 @@ import type * as PDFJS from 'pdfjs-dist';
 
 let pdfjs: typeof PDFJS | null = null;
 
+
+export type PDFDocumentProxy = PDFJS.PDFDocumentProxy;
+
 export async function getPdfJs() {
 	if (pdfjs) {
 		return pdfjs;
