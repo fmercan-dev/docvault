@@ -3,11 +3,10 @@
 	import { getPdfJs, type PDFDocumentProxy } from '$lib/pdf/pdfjs';
   import PDFThumbnail from '$lib/components/PDFThumbnail.svelte';
   import EditorToolbar from '$lib/components/EditorToolbar.svelte';
+  import PDFViewer from '$lib/components/PDFViewer.svelte';
 
 	let pdfFile = $state<File | null>(null);
 	let pdfDocument = $state<PDFDocumentProxy | null>(null);
-
-	let canvas = $state<HTMLCanvasElement | undefined>(undefined);
 
 	let currentPage = $state(1);
 	let totalPages = $state(0);
@@ -52,8 +51,6 @@
 
 			pdfDocument = document;
 			totalPages = document.numPages;
-
-			await renderCurrentPage();
 		} catch (error) {
 			console.error('PDF yüklenirken hata oluştu:', error);
 		} finally {
@@ -61,35 +58,13 @@
 		}
 	}
 
-	async function renderCurrentPage() {
-		if (!pdfDocument || !canvas) return;
 
-		const page = await pdfDocument.getPage(currentPage);
-
-		const viewport = page.getViewport({
-			scale: 1.5
-		});
-
-		const context = canvas.getContext('2d');
-
-		if (!context) return;
-
-		canvas.width = viewport.width;
-		canvas.height = viewport.height;
-
-		await page.render({
-      canvas: canvas,
-			canvasContext: context,
-			viewport
-		}).promise;
-	}
 
 	async function goToPreviousPage() {
 		if (currentPage <= 1) return;
 
 		currentPage--;
 
-		await renderCurrentPage();
 	}
 
 	async function goToNextPage() {
@@ -97,7 +72,6 @@
 
 		currentPage++;
 
-		await renderCurrentPage();
 	}
 </script>
 
@@ -138,7 +112,6 @@
 					{pageNumber}
 					onSelect={(page) => {
 						currentPage = page;
-						renderCurrentPage();
 					}}
 				/>
 			{/each}
@@ -167,10 +140,14 @@
 				</button>
 			</div>
 
-			<canvas bind:this={canvas}></canvas>
+      {#if pdfDocument}
+	      <PDFViewer
+		     {pdfDocument}
+		     {currentPage}
+	      />
+      {/if}
 		</section>
 	</div>
 {/if}
 
-	<canvas bind:this={canvas}></canvas>
 </main>
