@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { getPdfJs, type PDFDocumentProxy } from '$lib/pdf/pdfjs';
-  import PDFThumbnail from '$lib/components/PDFThumbnail.svelte';
   import EditorToolbar from '$lib/components/EditorToolbar.svelte';
   import PDFViewer from '$lib/components/PDFViewer.svelte';
+  import PageSidebar from '$lib/components/PageSidebar.svelte';
 
 	let pdfFile = $state<File | null>(null);
 	let pdfDocument = $state<PDFDocumentProxy | null>(null);
@@ -12,9 +12,7 @@
 	let totalPages = $state(0);
 	let isLoading = $state(false);
 
-  let pageNumbers = $derived(
-	  Array.from({ length: totalPages }, (_, index) => index + 1)
-  );
+
 
 	async function handleFileSelect(event: Event) {
 		const input = event.target as HTMLInputElement;
@@ -84,70 +82,75 @@
 	/>
 </svelte:head>
 
-<main>
-	<h1>PDF Editor</h1>
+<main class="app">
+	<EditorToolbar />
 
-  <EditorToolbar />
+	<div class="editor">
+		{#if pdfDocument}
+			<PageSidebar
+				{pdfDocument}
+				{totalPages}
+				{currentPage}
+				onSelectPage={(page) => {
+					currentPage = page;
+				}}
+			/>
+		{/if}
 
-	<input
-		type="file"
-		accept="application/pdf"
-		onchange={handleFileSelect}
-	/>
-
-	{#if pdfFile}
-		<p>Seçilen dosya: {pdfFile.name}</p>
-	{/if}
-
-	{#if isLoading}
-		<p>PDF yükleniyor...</p>
-	{/if}
-
-	{#if pdfDocument}
-	<div>
-		<aside>
-			{#each pageNumbers as pageNumber}
-				<PDFThumbnail
+		<div class="viewer-container">
+			{#if pdfDocument}
+				<PDFViewer
 					{pdfDocument}
-					{pageNumber}
-					onSelect={(page) => {
-						currentPage = page;
-					}}
+					{currentPage}
 				/>
-			{/each}
-		</aside>
-
-		<section>
-			<div>
-				<button
-					type="button"
-					onclick={goToPreviousPage}
-					disabled={currentPage === 1}
-				>
-					Önceki
-				</button>
-
-				<span>
-					Sayfa {currentPage} / {totalPages}
-				</span>
-
-				<button
-					type="button"
-					onclick={goToNextPage}
-					disabled={currentPage === totalPages}
-				>
-					Sonraki
-				</button>
-			</div>
-
-      {#if pdfDocument}
-	      <PDFViewer
-		     {pdfDocument}
-		     {currentPage}
-	      />
-      {/if}
-		</section>
+			{/if}
+		</div>
 	</div>
-{/if}
-
 </main>
+
+<style>
+	:global(html),
+	:global(body) {
+		margin: 0;
+		height: 100%;
+	}
+
+	:global(body) {
+		font-family:
+			Inter,
+			ui-sans-serif,
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			"Segoe UI",
+			sans-serif;
+	}
+
+	:global(button),
+	:global(input) {
+		font: inherit;
+	}
+
+	.app {
+		display: flex;
+		flex-direction: column;
+
+		height: 100vh;
+		overflow: hidden;
+	}
+
+	.editor {
+		display: flex;
+		flex: 1;
+
+		min-height: 0;
+	}
+
+	.viewer-container {
+		flex: 1;
+		min-width: 0;
+		min-height: 0;
+
+		overflow: hidden;
+	}
+</style>
