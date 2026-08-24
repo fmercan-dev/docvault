@@ -2,6 +2,7 @@
 	import { browser } from '$app/environment';
 	import { getPdfJs, type PDFDocumentProxy } from '$lib/pdf/pdfjs';
   import PDFThumbnail from '$lib/components/PDFThumbnail.svelte';
+  import EditorToolbar from '$lib/components/EditorToolbar.svelte';
 
 	let pdfFile = $state<File | null>(null);
 	let pdfDocument = $state<PDFDocumentProxy | null>(null);
@@ -77,6 +78,7 @@
 		canvas.height = viewport.height;
 
 		await page.render({
+      canvas: canvas,
 			canvasContext: context,
 			viewport
 		}).promise;
@@ -110,6 +112,8 @@
 
 <main>
 	<h1>PDF Editor</h1>
+
+  <EditorToolbar />
 
 	<input
 		type="file"
