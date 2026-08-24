@@ -1,8 +1,14 @@
 <script lang="ts">
 	let {
-		onOpen
+		onOpen,
+		onZoomIn,
+		onZoomOut,
+		zoom
 	}: {
 		onOpen: () => void;
+		onZoomIn: () => void;
+		onZoomOut: () => void;
+		zoom: number;
 	} = $props();
 </script>
 
@@ -20,13 +26,13 @@
 		</button>
 
 		<div class="toolbar-group">
-			<button type="button" title="Zoom out">
+			<button type="button" title="Zoom out" onclick={onZoomOut}>
 				−
 			</button>
 
-			<span class="zoom-value">100%</span>
+			<span class="zoom-value"> {Math.round(zoom * 100)}% </span>
 
-			<button type="button" title="Zoom in">
+			<button type="button" title="Zoom in" onclick={onZoomIn}>
 				+
 			</button>
 		</div>

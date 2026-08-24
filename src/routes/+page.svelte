@@ -16,6 +16,7 @@
   let isDragging = $state(false);
   let isValidFile = $state(true);
 
+  let zoom = $state(1);
 
 	async function handleFileSelect(event: Event) {
 		const input = event.target as HTMLInputElement;
@@ -60,54 +61,78 @@
 	}
 
   function handleDragOver(event: DragEvent) {
-	event.preventDefault();
+  	event.preventDefault();
 
-	isDragging = true;
+  	isDragging = true;
 
-	const items = event.dataTransfer?.items;
-	if (items && items.length > 0) {
-		isValidFile = items[0].type === 'application/pdf';
-	}
-}
+  	const items = event.dataTransfer?.items;
+	    if (items && items.length > 0) {
+	    	isValidFile = items[0].type === 'application/pdf';
+	    }
+  }
 
-function handleDragLeave(event: DragEvent) {
-	event.preventDefault();
+  function handleDragLeave(event: DragEvent) {
+    event.preventDefault();
+    isDragging = false;
+  }
 
-	isDragging = false;
-}
+  async function handleDrop(event: DragEvent) {
+    event.preventDefault();
 
-async function handleDrop(event: DragEvent) {
-	event.preventDefault();
+  	isDragging = false;
 
-	isDragging = false;
+    const file = event.dataTransfer?.files[0];
 
-	const file = event.dataTransfer?.files[0];
+  	if (!file) return;
 
-	if (!file) return;
+	  if (file.type !== 'application/pdf') {
+	    console.warn('Only PDF files are supported.');
+		  return;
+    }
 
-	if (file.type !== 'application/pdf') {
-		console.warn('Only PDF files are supported.');
-		return;
-	}
-
-	await loadPdf(file);
-}
+	  await loadPdf(file);
+  }
 
 
 
 	async function goToPreviousPage() {
-		if (currentPage <= 1) return;
+	  if (currentPage <= 1) return;
 
 		currentPage--;
 
-	}
+  }
 
-	async function goToNextPage() {
-		if (currentPage >= totalPages) return;
+  async function goToNextPage() {
+	  if (currentPage >= totalPages) return;
 
 		currentPage++;
 
+  }
+
+  const zoomLevels = [
+  	0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9,
+  	1,
+  	1.1, 1.25, 1.5, 1.75, 2,
+  	2.5, 3, 4, 5, 6, 8
+  ];
+  function zoomIn() {
+	const nextZoom = zoomLevels.find((level) => level > zoom);
+
+	if (nextZoom !== undefined) {
+		zoom = nextZoom;
 	}
+}
+
+function zoomOut() {
+	const previousZoom = [...zoomLevels]
+		.reverse()
+		.find((level) => level < zoom);
+
+	if (previousZoom !== undefined) {
+		zoom = previousZoom;
+	}
+}
+  
 </script>
 
 <svelte:head>
@@ -120,14 +145,20 @@ async function handleDrop(event: DragEvent) {
 </svelte:head>
 
 <main class="app">
-	<EditorToolbar onOpen={() => fileInput?.click()} />
+	<EditorToolbar 
+    onOpen={() => fileInput?.click()}
+  	onZoomIn={zoomIn}
+  	onZoomOut={zoomOut}
+	  {zoom}
+  />
+
   <input
 	bind:this={fileInput}
 	type="file"
 	accept="application/pdf"
 	hidden
 	onchange={handleFileSelect}
-/>
+  />
 
 	<div class="editor">
 		{#if pdfDocument}
@@ -144,6 +175,7 @@ async function handleDrop(event: DragEvent) {
 				<PDFViewer
 					{pdfDocument}
 					{currentPage}
+          {zoom}
 				/>
 		  </div>
 	  {:else}

@@ -3,29 +3,32 @@
 
 	let {
 		pdfDocument,
-		currentPage
+		currentPage,
+		zoom
 	}: {
 		pdfDocument: PDFDocumentProxy;
 		currentPage: number;
+		zoom: number;
 	} = $props();
 
 	let canvas = $state<HTMLCanvasElement | undefined>(undefined);
 
-	let zoom = $state(1);
 	let rotation = $state(0);
 
 	$effect(() => {
-		if (!canvas) return;
+	if (!canvas) return;
 
-		renderPage();
+	const pageNumber = currentPage;
+	const currentZoom = zoom;
+
+	renderPage(pageNumber, currentZoom);
 	});
 
-	async function renderPage() {
-		const page = await pdfDocument.getPage(currentPage);
+	async function renderPage(pageNumber: number, scale: number) {
+		const page = await pdfDocument.getPage(pageNumber);
 
 		const viewport = page.getViewport({
-			scale: zoom,
-			rotation
+			scale
 		});
 
 		const context = canvas?.getContext('2d');
