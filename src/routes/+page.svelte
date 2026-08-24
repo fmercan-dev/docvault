@@ -13,6 +13,8 @@
 	let isLoading = $state(false);
 
   let fileInput = $state<HTMLInputElement | undefined>(undefined);
+  let isDragging = $state(false);
+  let isValidFile = $state(true);
 
 
 	async function handleFileSelect(event: Event) {
@@ -56,6 +58,40 @@
 			isLoading = false;
 		}
 	}
+
+  function handleDragOver(event: DragEvent) {
+	event.preventDefault();
+
+	isDragging = true;
+
+	const items = event.dataTransfer?.items;
+	if (items && items.length > 0) {
+		isValidFile = items[0].type === 'application/pdf';
+	}
+}
+
+function handleDragLeave(event: DragEvent) {
+	event.preventDefault();
+
+	isDragging = false;
+}
+
+async function handleDrop(event: DragEvent) {
+	event.preventDefault();
+
+	isDragging = false;
+
+	const file = event.dataTransfer?.files[0];
+
+	if (!file) return;
+
+	if (file.type !== 'application/pdf') {
+		console.warn('Only PDF files are supported.');
+		return;
+	}
+
+	await loadPdf(file);
+}
 
 
 
@@ -111,22 +147,33 @@
 				/>
 		  </div>
 	  {:else}
-		  <div class="empty-state">
-		  	<div class="empty-icon">
-				◇
-		  	</div>
+		  <div
+	      class:dragging={isDragging}
+      	role="region"
+	      aria-label="PDF drop zone"
+	      class:valid={isDragging && isValidFile}
+	      class:invalid={isDragging && !isValidFile}
+      	class="empty-state"
+      	ondragover={handleDragOver}
+      	ondragleave={handleDragLeave}
+      	ondrop={handleDrop}
+      >
+	      <div class="empty-icon">
+		      ◇
+      	</div>
 
-		  	<h1>Open a PDF</h1>
+      	<h1>Open a PDF</h1>
 
-		  	<p>
-			  	Choose a PDF file to get started.
-		  	</p>
+      	<p>
+      		Drag & drop your PDF here
+    		<br />
+      		to get started.
+	      </p>
 
-
-		  	<span class="privacy-note">
-		  		Your PDF stays on your device.
-		  	</span>
-		  </div>
+	      <span class="privacy-note">
+		      Your PDF stays on your device.
+	      </span>
+      </div>
 	  {/if}
 
 	</div>
@@ -220,6 +267,19 @@
 	margin: 0.5rem 0 1.5rem;
 
 	color: #6b7280;
+}
+
+.empty-state {
+	border: 2px dashed transparent;
+	transition: border-color 0.15s ease;
+}
+
+.empty-state.valid {
+	border-color: #22c55e; /* yeşil */
+}
+
+.empty-state.invalid {
+	border-color: #ef4444; /* kırmızı */
 }
 
 </style>
