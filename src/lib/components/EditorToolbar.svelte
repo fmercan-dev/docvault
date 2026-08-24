@@ -1,5 +1,9 @@
 <script lang="ts">
-	// Toolbar actions will be implemented later.
+	let {
+		onOpen
+	}: {
+		onOpen: () => void;
+	} = $props();
 </script>
 
 <header class="toolbar">
@@ -11,7 +15,7 @@
 	</div>
 
 	<div class="toolbar-center">
-		<button type="button" title="Open PDF">
+		<button type="button" title="Open PDF" onclick={onOpen}>
 			Open
 		</button>
 

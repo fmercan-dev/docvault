@@ -12,6 +12,7 @@
 	let totalPages = $state(0);
 	let isLoading = $state(false);
 
+  let fileInput = $state<HTMLInputElement | undefined>(undefined);
 
 
 	async function handleFileSelect(event: Event) {
@@ -83,7 +84,14 @@
 </svelte:head>
 
 <main class="app">
-	<EditorToolbar />
+	<EditorToolbar onOpen={() => fileInput?.click()} />
+  <input
+	bind:this={fileInput}
+	type="file"
+	accept="application/pdf"
+	hidden
+	onchange={handleFileSelect}
+/>
 
 	<div class="editor">
 		{#if pdfDocument}
@@ -95,16 +103,32 @@
 					currentPage = page;
 				}}
 			/>
-		{/if}
 
-		<div class="viewer-container">
-			{#if pdfDocument}
+		  <div class="viewer-container">
 				<PDFViewer
 					{pdfDocument}
 					{currentPage}
 				/>
-			{/if}
-		</div>
+		  </div>
+	  {:else}
+		  <div class="empty-state">
+		  	<div class="empty-icon">
+				◇
+		  	</div>
+
+		  	<h1>Open a PDF</h1>
+
+		  	<p>
+			  	Choose a PDF file to get started.
+		  	</p>
+
+
+		  	<span class="privacy-note">
+		  		Your PDF stays on your device.
+		  	</span>
+		  </div>
+	  {/if}
+
 	</div>
 </main>
 
@@ -153,4 +177,49 @@
 
 		overflow: hidden;
 	}
+
+  .empty-state {
+	display: flex;
+	flex: 1;
+
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+
+	padding: 2rem;
+
+	text-align: center;
+}
+
+.empty-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	width: 64px;
+	height: 64px;
+
+	margin-bottom: 1.5rem;
+
+	border: 1px solid #d1d5db;
+	border-radius: 12px;
+
+	background: #f9fafb;
+
+	font-size: 2rem;
+}
+
+.empty-state h1 {
+	margin: 0;
+
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+.empty-state p {
+	margin: 0.5rem 0 1.5rem;
+
+	color: #6b7280;
+}
+
 </style>
