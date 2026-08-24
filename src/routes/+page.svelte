@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { getPdfJs, type PDFDocumentProxy } from '$lib/pdf/pdfjs';
+  import PDFThumbnail from '$lib/components/PDFThumbnail.svelte';
 
 	let pdfFile = $state<File | null>(null);
 	let pdfDocument = $state<PDFDocumentProxy | null>(null);
@@ -10,6 +11,10 @@
 	let currentPage = $state(1);
 	let totalPages = $state(0);
 	let isLoading = $state(false);
+
+  let pageNumbers = $derived(
+	  Array.from({ length: totalPages }, (_, index) => index + 1)
+  );
 
 	async function handleFileSelect(event: Event) {
 		const input = event.target as HTMLInputElement;
@@ -121,28 +126,47 @@
 	{/if}
 
 	{#if pdfDocument}
-		<div>
-			<button
-				type="button"
-				onclick={goToPreviousPage}
-				disabled={currentPage === 1}
-			>
-				Önceki
-			</button>
+	<div>
+		<aside>
+			{#each pageNumbers as pageNumber}
+				<PDFThumbnail
+					{pdfDocument}
+					{pageNumber}
+					onSelect={(page) => {
+						currentPage = page;
+						renderCurrentPage();
+					}}
+				/>
+			{/each}
+		</aside>
 
-			<span>
-				Sayfa {currentPage} / {totalPages}
-			</span>
+		<section>
+			<div>
+				<button
+					type="button"
+					onclick={goToPreviousPage}
+					disabled={currentPage === 1}
+				>
+					Önceki
+				</button>
 
-			<button
-				type="button"
-				onclick={goToNextPage}
-				disabled={currentPage === totalPages}
-			>
-				Sonraki
-			</button>
-		</div>
-	{/if}
+				<span>
+					Sayfa {currentPage} / {totalPages}
+				</span>
+
+				<button
+					type="button"
+					onclick={goToNextPage}
+					disabled={currentPage === totalPages}
+				>
+					Sonraki
+				</button>
+			</div>
+
+			<canvas bind:this={canvas}></canvas>
+		</section>
+	</div>
+{/if}
 
 	<canvas bind:this={canvas}></canvas>
 </main>
