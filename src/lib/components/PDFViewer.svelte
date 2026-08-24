@@ -11,6 +11,9 @@
 
 	let canvas = $state<HTMLCanvasElement | undefined>(undefined);
 
+	let zoom = $state(1);
+	let rotation = $state(0);
+
 	$effect(() => {
 		if (!canvas) return;
 
@@ -21,7 +24,8 @@
 		const page = await pdfDocument.getPage(currentPage);
 
 		const viewport = page.getViewport({
-			scale: 1.5
+			scale: zoom,
+			rotation
 		});
 
 		const context = canvas?.getContext('2d');
@@ -32,7 +36,7 @@
 		canvas.height = viewport.height;
 
 		await page.render({
-      canvas: canvas,
+			canvas: canvas,
 			canvasContext: context,
 			viewport
 		}).promise;
@@ -49,9 +53,11 @@
 		justify-content: center;
 		align-items: flex-start;
 
-		padding: 2rem;
+		width: 100%;
+		height: 100%;
 
-		min-height: 500px;
+		padding: 2rem;
+		box-sizing: border-box;
 
 		overflow: auto;
 	}
@@ -59,9 +65,10 @@
 	canvas {
 		display: block;
 
-		max-width: 100%;
+		max-width: none;
 		height: auto;
 
+		background: white;
 		box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
 	}
 </style>
