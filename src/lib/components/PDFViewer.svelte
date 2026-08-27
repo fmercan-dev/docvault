@@ -4,31 +4,33 @@
 	let {
 		pdfDocument,
 		currentPage,
-		zoom
+		zoom,
+		rotation
 	}: {
 		pdfDocument: PDFDocumentProxy;
 		currentPage: number;
 		zoom: number;
+		rotation: number;
 	} = $props();
 
-	let canvas = $state<HTMLCanvasElement | undefined>(undefined);
-
-	let rotation = $state(0);
+	let canvas = $state<HTMLCanvasElement | undefined>(undefined);	
 
 	$effect(() => {
 	if (!canvas) return;
 
 	const pageNumber = currentPage;
 	const currentZoom = zoom;
+	const pageRotation = rotation;
 
-	renderPage(pageNumber, currentZoom);
+	renderPage(pageNumber, currentZoom, pageRotation);
 	});
 
-	async function renderPage(pageNumber: number, scale: number) {
+	async function renderPage(pageNumber: number, scale: number, pageRotation: number) {
 		const page = await pdfDocument.getPage(pageNumber);
 
 		const viewport = page.getViewport({
-			scale
+			scale,
+			rotation :pageRotation
 		});
 
 		const context = canvas?.getContext('2d');
@@ -43,6 +45,21 @@
 			canvasContext: context,
 			viewport
 		}).promise;
+
+		$effect(() => {
+			if (!canvas) return;
+
+			const pageNumber = currentPage;
+			const currentZoom = zoom;
+			const currentRotation = rotation;
+
+			renderPage(
+				pageNumber,
+				currentZoom,
+				currentRotation
+			);
+		});
+
 	}
 </script>
 

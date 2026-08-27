@@ -17,6 +17,7 @@
   let isValidFile = $state(true);
 
   let zoom = $state(1);
+	let rotation = $state(0);
 
 	async function handleFileSelect(event: Event) {
 		const input = event.target as HTMLInputElement;
@@ -132,6 +133,14 @@ function zoomOut() {
 		zoom = previousZoom;
 	}
 }
+
+function rotateClockwise() {
+	rotation = (rotation + 90) % 360;
+}
+
+function rotateCounterClockwise() {
+    rotation = (rotation + 270) % 360;
+}
   
 </script>
 
@@ -149,6 +158,9 @@ function zoomOut() {
     onOpen={() => fileInput?.click()}
   	onZoomIn={zoomIn}
   	onZoomOut={zoomOut}
+		onRotateClockwise={rotateClockwise}
+		onCounterClockwise={rotateCounterClockwise}
+		
 	  {zoom}
   />
 
@@ -176,6 +188,7 @@ function zoomOut() {
 					{pdfDocument}
 					{currentPage}
           {zoom}
+					{rotation}
 				/>
 		  </div>
 	  {:else}

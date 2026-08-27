@@ -3,11 +3,15 @@
 		onOpen,
 		onZoomIn,
 		onZoomOut,
+		onRotateClockwise,
+		onCounterClockwise,
 		zoom
 	}: {
 		onOpen: () => void;
 		onZoomIn: () => void;
 		onZoomOut: () => void;
+		onRotateClockwise: () => void;
+		onCounterClockwise: () => void;
 		zoom: number;
 	} = $props();
 </script>
@@ -37,7 +41,7 @@
 			</button>
 		</div>
 
-		<button type="button" title="Rotate page">
+		<button type="button" title="Rotate page" onclick={onRotateClockwise} oncontextmenu={(e) => { e.preventDefault(); onCounterClockwise(); }}>
 			↻
 		</button>
 
