@@ -54,6 +54,11 @@
 
 			pdfDocument = document;
 			totalPages = document.numPages;
+
+			currentPage = 1;
+			zoom = 1;
+			rotation = 0;
+
 		} catch (error) {
 			console.error('PDF yüklenirken hata oluştu:', error);
 		} finally {
@@ -259,7 +264,12 @@ function rotateCounterClockwise() {
 		display: flex;
 		flex: 1;
 
+		width: 100%;
+		min-width: 0;
 		min-height: 0;
+
+		overflow: hidden;
+
 	}
 
 	.viewer-container {

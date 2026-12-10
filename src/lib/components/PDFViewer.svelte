@@ -33,12 +33,24 @@
 			rotation :pageRotation
 		});
 
+		const devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+		const renderScale = Math.max(scale, 1) * devicePixelRatio;
+
+		const renderViewport = page.getViewport ({
+			scale: renderScale,
+			rotation: pageRotation
+		});
+
 		const context = canvas?.getContext('2d');
 
 		if (!context || !canvas) return;
 
 		canvas.width = viewport.width;
 		canvas.height = viewport.height;
+
+		canvas.style.width = '${viewport.width}px';
+		canvas.style.height = '${viewport.height}px';
 
 		await page.render({
 			canvas: canvas,
@@ -64,29 +76,44 @@
 </script>
 
 <div class="viewer">
-	<canvas bind:this={canvas}></canvas>
+	<div class="canvas-container">
+		<canvas bind:this={canvas}></canvas>
+	</div>
 </div>
 
 <style>
 	.viewer {
 		display: flex;
-		justify-content: center;
-		align-items: flex-start;
+		align-items: flex-start; 
 
 		width: 100%;
 		height: 100%;
+
+		min-width: 0;
+		min-height: 0;
 
 		padding: 2rem;
 		box-sizing: border-box;
 
 		overflow: auto;
+		overscroll-behavior: contain;
+	}
+
+	.canvas-container {
+		display: flex;
+		justify-content: center;
+
+		min-width: max-content;
+		min-height: max-content;
+
+		margin: 0 auto;
 	}
 
 	canvas {
 		display: block;
 
 		max-width: none;
-		height: auto;
+		max-height: none;
 
 		background: white;
 		box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
